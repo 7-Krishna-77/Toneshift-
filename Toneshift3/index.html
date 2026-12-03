@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToneShift — Shift the tone without losing your point</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="glass-card top-header">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7.5h16" />
+            <path d="M12 7.5v11" />
+            <path d="M7.5 18.5c1.4 1.2 7.6 1.2 9 0" />
+            <path d="M7.5 5.5c1.4-1.2 7.6-1.2 9 0" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">ToneShift</h1>
+          </div>
+          <p class="brand-tagline">Shift the tone without losing your point</p>
+          <span class="local-badge">100% Local Engine</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="preset-group">
+          <label for="presetSelect" class="sr-only">Demo Presets</label>
+          <select id="presetSelect" class="preset-select" aria-label="Load a demo preset">
+            <option value="">Demo Presets...</option>
+            <option value="academic_extension">Academic Extension Request</option>
+            <option value="team_scope_pushback">Team Scope Pushback</option>
+            <option value="support_escalation">Support Escalation</option>
+            <option value="clear_boundary">Setting a Clear Boundary</option>
+            <option value="quick_status_checkin">Quick Status Check-In</option>
+          </select>
+        </div>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          class="theme-toggle-btn"
+          aria-label="Switch between Day and Night theme"
+          title="Toggle Day / Night theme"
+        >
+          <span class="theme-icon" id="themeIcon">☀️</span>
+          <span id="themeLabel">Day Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN TWO-COLUMN WORKSPACE -->
+    <main class="workspace-grid">
+      <!-- LEFT / INPUT PANEL -->
+      <section class="glass-card input-panel" aria-label="Message input and controls">
+        <div class="panel-header">
+          <h2>Draft &amp; Context</h2>
+          <button id="clearAllBtn" type="button" class="ghost-btn">Reset</button>
+        </div>
+
+        <!-- Draft Message Textarea -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="draftInput" class="field-label">
+              Draft Message <span class="required-star">*</span>
+            </label>
+            <span id="draftCharCount" class="char-counter">0 chars</span>
+          </div>
+          <textarea
+            id="draftInput"
+            rows="4"
+            placeholder="Write your raw note, request, pushback, update, or boundary here..."
+          ></textarea>
+          <div id="draftError" class="inline-error" role="alert" hidden></div>
+        </div>
+
+        <!-- Optional Reply-To Context -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="contextInput" class="field-label">Reply-To Context <span class="optional-tag">(Optional)</span></label>
+            <span class="field-hint">Incoming message or thread</span>
+          </div>
+          <textarea
+            id="contextInput"
+            rows="2"
+            placeholder="Paste the message or prompt you are replying to..."
+          ></textarea>
+        </div>
+
+        <div class="preset-manager">
+          <label for="customPresetSelect" class="field-label">My Presets</label>
+          <select id="customPresetSelect" class="preset-select" aria-label="Load a saved preset">
+            <option value="">Saved presets...</option>
+          </select>
+          <button id="savePresetBtn" type="button" class="secondary-btn">Save Current</button>
+          <button id="deletePresetBtn" type="button" class="ghost-btn" disabled>Delete</button>
+        </div>
+
+        <!-- Optional Screenshot Dropzone -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="screenshotInput" class="field-label">
+              Screenshot Attachment <span class="optional-tag">(Optional)</span>
+            </label>
+            <span class="field-hint">PNG, JPG, WEBP · Max 5 MB</span>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload screenshot image">
+            <input
+              id="screenshotInput"
+              type="file"
+              accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+              class="sr-only"
+            />
+            <div id="dropzonePrompt" class="dropzone-prompt">
+              <div class="dropzone-icon" aria-hidden="true">🖼️</div>
+              <div>
+                <p class="dropzone-main">Drop a screenshot here, or <span class="link-accent">browse</span></p>
+                <p class="dropzone-sub">Factor visual context into tone &amp; framing notes locally</p>
+              </div>
+            </div>
+
+            <div id="screenshotPreviewBox" class="screenshot-preview-box" hidden>
+              <img id="screenshotPreviewImg" alt="Uploaded screenshot preview" />
+              <div class="screenshot-meta">
+                <span id="screenshotFileName" class="screenshot-name"></span>
+                <span id="screenshotFileSize" class="screenshot-size"></span>
+                <button id="removeScreenshotBtn" type="button" class="remove-img-btn">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div id="screenshotError" class="inline-error" role="alert" hidden></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="screenshotNoteInput" class="field-label">Screenshot Note <span class="optional-tag">(Optional)</span></label>
+            <span id="screenshotOcrStatus" class="field-hint" aria-live="polite">Local OCR available when online</span>
+          </div>
+          <textarea
+            id="screenshotNoteInput"
+            rows="2"
+            placeholder="Add visual context or a note about the screenshot..."
+          ></textarea>
+        </div>
+
+        <!-- Domain Selector Chips (Single-Select) -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">Domain / Context</span>
+            <span class="field-hint">Single select</span>
+          </div>
+          <div id="domainChips" class="chip-group" role="radiogroup" aria-label="Domain or Context">
+            <button type="button" class="chip domain-chip active" data-domain="Academic / Mentor" aria-checked="true">Academic / Mentor</button>
+            <button type="button" class="chip domain-chip" data-domain="Team / Work" aria-checked="false">Team / Work</button>
+            <button type="button" class="chip domain-chip" data-domain="Support / Follow-Up" aria-checked="false">Support / Follow-Up</button>
+            <button type="button" class="chip domain-chip" data-domain="Boundary / Decline" aria-checked="false">Boundary / Decline</button>
+            <button type="button" class="chip domain-chip" data-domain="Everyday / Quick" aria-checked="false">Everyday / Quick</button>
+          </div>
+        </div>
+
+        <!-- Tone Selector Chips (Multi-Select) -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">Target Tones</span>
+            <span class="field-hint">Multi-select (1–5)</span>
+          </div>
+          <div id="toneChips" class="chip-group" role="group" aria-label="Target Tones">
+            <button type="button" class="chip tone-chip active" data-tone="Polite & Clear" aria-pressed="true">Polite &amp; Clear</button>
+            <button type="button" class="chip tone-chip active" data-tone="Direct & Actionable" aria-pressed="true">Direct &amp; Actionable</button>
+            <button type="button" class="chip tone-chip" data-tone="Firm Boundary" aria-pressed="false">Firm Boundary</button>
+            <button type="button" class="chip tone-chip" data-tone="Short & Urgent" aria-pressed="false">Short &amp; Urgent</button>
+            <button type="button" class="chip tone-chip" data-tone="Warm & Collaborative" aria-pressed="false">Warm &amp; Collaborative</button>
+          </div>
+        </div>
+
+        <div class="field-group intensity-field">
+          <div class="field-label-row">
+            <label for="intensityInput" class="field-label">Politeness &amp; Directness</label>
+            <span id="intensityValue" class="field-hint">3 · Balanced</span>
+          </div>
+          <input id="intensityInput" type="range" min="1" max="5" step="1" value="3" aria-label="Politeness and directness intensity" />
+          <div class="range-ends"><span>Gentler</span><span>Crisper</span></div>
+        </div>
+
+        <!-- Primary Action & Status -->
+        <div class="submit-row">
+          <button id="shiftToneBtn" type="button" class="primary-btn">
+            <span>Shift Tone</span>
+          </button>
+          <div id="statusIndicator" class="status-indicator" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="statusText">Ready</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT / RESULTS PANEL -->
+      <section class="glass-card results-panel" aria-label="Tone shift results">
+        <div class="panel-header results-header">
+          <div>
+            <h2>Shifted Variants</h2>
+            <p class="panel-subtitle">Core intent and ask stay anchored across every option</p>
+          </div>
+
+          <div class="results-toolbar">
+            <button id="compareBtn" type="button" class="secondary-btn" aria-pressed="false">Compare</button>
+            <button id="historyBtn" type="button" class="secondary-btn">History</button>
+            <button id="copyAllBtn" type="button" class="secondary-btn">Copy All</button>
+            <button id="shareLinkBtn" type="button" class="secondary-btn">Copy Share Link</button>
+            <button id="downloadJsonBtn" type="button" class="secondary-btn">Download JSON</button>
+            <button id="exportMarkdownBtn" type="button" class="secondary-btn">Export Markdown</button>
+            <button id="toggleJsonBtn" type="button" class="secondary-btn" aria-pressed="false">
+              View Raw JSON
+            </button>
+          </div>
+        </div>
+
+        <section id="comparisonPanel" class="comparison-panel" aria-label="Variant comparison" hidden>
+          <div class="comparison-controls">
+            <label for="compareLeftSelect">Compare</label>
+            <select id="compareLeftSelect" class="preset-select"></select>
+            <span>against</span>
+            <label for="compareRightSelect" class="sr-only">Second version</label>
+            <select id="compareRightSelect" class="preset-select"></select>
+          </div>
+          <div id="comparisonOutput" class="comparison-output"></div>
+        </section>
+
+        <!-- Top Summary Strip -->
+        <div id="summaryStrip" class="summary-strip" hidden>
+          <div class="summary-cell">
+            <span class="summary-label">Detected Intent</span>
+            <strong id="detectedIntentValue" class="summary-value">—</strong>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-cell">
+            <span class="summary-label">Core Ask / Boundary</span>
+            <strong id="coreAskValue" class="summary-value">—</strong>
+          </div>
+        </div>
+
+        <aside id="historyDrawer" class="history-drawer" role="dialog" aria-modal="true" aria-labelledby="historyTitle" hidden>
+          <div class="history-header">
+            <h2 id="historyTitle">Recent Runs</h2>
+            <button id="closeHistoryBtn" type="button" class="ghost-btn" aria-label="Close history">Close</button>
+          </div>
+          <div class="history-actions">
+            <label for="historySearch" class="sr-only">Search history</label>
+            <input id="historySearch" type="search" placeholder="Search recent runs..." />
+            <button id="clearHistoryBtn" type="button" class="ghost-btn">Clear History</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </aside>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">✨</div>
+          <h3>No shifted variants yet</h3>
+          <p>
+            Enter a draft message on the left—or pick a <strong>Demo Preset</strong> from the top bar—then click
+            <strong>Shift Tone</strong> to generate structured rewrites locally.
+          </p>
+        </div>
+
+        <!-- Variant Cards Container -->
+        <div id="variantsContainer" class="variants-list" hidden></div>
+
+        <!-- Raw JSON Inspector -->
+        <div id="rawJsonPanel" class="raw-json-panel" hidden>
+          <div class="raw-json-header">
+            <span class="raw-json-title">Structured JSON Payload</span>
+            <button id="copyJsonBtn" type="button" class="mini-btn">Copy JSON</button>
+          </div>
+          <pre id="rawJsonCode" class="raw-json-code"><code></code></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
